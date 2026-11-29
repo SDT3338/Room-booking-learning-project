@@ -1,4 +1,4 @@
-package com.booking;
+package com.booking.users;
 
 public class User {
     private long id;
