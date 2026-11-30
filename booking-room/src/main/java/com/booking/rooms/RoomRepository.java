@@ -18,6 +18,9 @@ public class RoomRepository {
     }
 
     public boolean addRoom(String name, int capacity, String location) throws SQLException {
+        RoomValidator.validateRoomName(name);
+        RoomValidator.validateLocation(location);
+        RoomValidator.validateCapacity(capacity);
         String sql = "INSERT INTO rooms (name, capacity, location) VALUES(?, ?, ?)";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, name);
@@ -68,6 +71,9 @@ public class RoomRepository {
     }
 
     public boolean updateRoom(long id, String name, int capacity, String location, boolean available) throws SQLException {
+        RoomValidator.validateRoomName(name);
+        RoomValidator.validateLocation(location);
+        RoomValidator.validateCapacity(capacity);
         String sql = "UPDATE rooms SET name = ?, capacity = ?, location = ?, available = ? WHERE id = ?";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, name);
@@ -90,5 +96,24 @@ public class RoomRepository {
             int rows = statement.executeUpdate();
             return rows > 0;
         }
+    }
+
+    public Room getRoombyName(String name) throws SQLException {
+        String sql = "SELECT * FROM rooms WHERE name = ?";
+        try(PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            try(ResultSet resultSet = statement.executeQuery()) {
+                if(resultSet.next()) {
+                    long id = resultSet.getLong("id");
+                    String name_users = resultSet.getString("name");
+                    int capacity = resultSet.getInt("capacity");
+                    String location = resultSet.getString("location");
+                    Boolean available = resultSet.getBoolean("available");
+
+                    return new Room(id, name_users, capacity, location, available);
+                }
+            }
+        }
+        return null;
     }
 }
