@@ -116,4 +116,15 @@ public class RoomRepository {
         }
         return null;
     }
+
+    public boolean existsById(long id) throws SQLException {
+        String sql = "SELECT EXISTS(SELECT 1 FROM rooms WHERE id = ?);";
+        try(PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try(ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getBoolean(1);
+            }
+        }
+    }
 }
